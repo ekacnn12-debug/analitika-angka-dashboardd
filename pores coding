@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>Analitika Angka</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="nav-title">Analitika Angka</div>
+        <div class="nav-menu">
+            <a href="dashboard.html">Dashboard</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>Statistik Angka Terkini</h1>
+        <p>Update cepat & tanpa lag</p>
+        <button onclick="generateData()" class="btn">Refresh Data</button>
+    </section>
+
+    <div class="container card">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Waktu</th>
+                    <th>Angka</th>
+                    <th>Trend</th>
+                </tr>
+            </thead>
+            <tbody id="tableData"></tbody>
+        </table>
+    </div>
+
+    <div class="container card">
+        <h2 class="center">Grafik Trend</h2>
+        <canvas id="trendChart"></canvas>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>Dashboard - Analitika Angka</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="nav-title">Dashboard</div>
+    <div class="nav-menu">
+        <a href="index.html">Home</a>
+    </div>
+</nav>
+
+<section class="container">
+    <h1 class="center">Ringkasan Statistik</h1>
+
+    <div class="grid">
+        <div class="card stat">
+            <p>Total Data</p>
+            <h2 id="totalData">0</h2>
+        </div>
+        <div class="card stat">
+            <p>Rata-rata</p>
+            <h2 id="rataData">0</h2>
+        </div>
+    </div>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
+
+*::before,
+*::after {
+    box-sizing: border-box; /* Universal Reset */
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0d0d0d;
+    color: white;
+}
+
+/* NAVBAR */
+.navbar {
+    background: #141414;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.nav-title {
+    font-size: 24px;
+    color: #4aa8ff;
+    font-weight: bold;
+}
+.nav-menu a {
+    color: #fff;
+    text-decoration: none;
+    margin-left: 20px;
+}
+
+/* HERO SECTION */
+.hero {
+    text-align: center;
+    padding: 40px 20px;
+}
+.hero h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+.btn {
+    padding: 10px 20px;
+    background: #1f6feb;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.btn:hover {
+    background: #388bf6;
+}
+
+/* CONTAINER */
+.container {
+    width: 90%;
+    max-width: 900px;
+    margin: 30px auto;
+}
+
+/* CARD */
+.card {
+    background: #1b1b1b;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+/* TABLE */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.table th, .table td {
+    padding: 12px;
+    border-bottom: 1px solid #333;
+}
+.table tr:hover {
+    background: #2a2a2a;
+}
+
+/* GRID (Untuk halaman dashboard) */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+.stat {
+    text-align: center;
+}
+.stat h2 {
+    font-size: 40px;
+    color: #4aa8ff;
+}
+
+/* CENTER */
+.center {
+    text-align: center;
+}
+
+let trendData = [];
+// Menggunakan localStorage agar total data tetap ada saat berpindah halaman
+let totalDataCount = parseInt(localStorage.getItem('totalDataCount')) || 0; 
+
+/* CHART GLOBAL VARIABLE */
+const ctx = document.getElementById("trendChart"); 
+let trendChart; 
+
+/* -------------------- FUNCTION DEFINITION -------------------- */
+
+function updateChart() {
+    // Hanya jalankan jika trendChart telah berhasil diinisialisasi (di index.html)
+    if (trendChart) {
+        trendChart.data.datasets[0].data = trendData;
+        trendChart.update("none"); 
+    }
+}
+
+function updateDashboard() {
+    // Hitung rata-rata, mencegah pembagian dengan nol
+    const avg = trendData.length > 0 ? trendData.reduce((a, b) => a + b, 0) / trendData.length : 0; 
+
+    const totalDataEl = document.getElementById("totalData");
+    const rataDataEl = document.getElementById("rataData");
+
+    // Perbarui hanya jika elemen-elemen ini ditemukan (di dashboard.html)
+    if (totalDataEl) totalDataEl.innerHTML = totalDataCount;
+    if (rataDataEl) rataDataEl.innerHTML = avg.toFixed(1);
+}
+
+function generateData() {
+    const tbody = document.getElementById("tableData");
+    let html = "";
+    trendData = [];
+
+    const time = new Date().toLocaleTimeString();
+
+    // Logika pengisian tabel (hanya berjalan di index.html)
+    if (tbody) { 
+        for (let i = 0; i < 10; i++) {
+            const num = Math.floor(Math.random() * 100);
+            trendData.push(num);
+
+            html += `
+                <tr>
+                    <td>${time}</td>
+                    <td style="color:#4aa8ff; font-weight:bold">${num}</td>
+                    <td>${num >= 50 ? "⬆️" : "⬇️"}</td>
+                </tr>
+            `;
+        }
+        tbody.innerHTML = html;
+        totalDataCount += 10;
+        localStorage.setItem('totalDataCount', totalDataCount); 
+
+        // Panggil update chart dan dashboard
+        updateChart(); 
+        updateDashboard(); 
+    } else {
+        // Logika untuk dashboard.html: buat data dummy untuk perhitungan rata-rata
+        for (let i = 0; i < 10; i++) {
+            trendData.push(Math.floor(Math.random() * 100)); 
+        }
+        updateDashboard(); 
+    }
+}
+
+/* -------------------- CHART INITIALIZATION -------------------- */
+
+// Hanya buat chart jika elemen canvas (ctx) ditemukan (di index.html)
+if (ctx) { 
+    trendChart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: ["1","2","3","4","5","6","7","8","9","10"],
+            datasets: [{
+                label: "Angka",
+                data: trendData,
+                borderColor: "#4aa8ff",
+                backgroundColor: "rgba(74, 168, 255, 0.2)",
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            animation: false,
+            scales: {
+                y: { beginAtZero: true, max: 100 }
+            }
+        }
+    });
+}
+
+/* -------------------- INITIAL CALL -------------------- */
+
+// Panggil generateData() untuk inisialisasi awal setelah semua elemen JS didefinisikan
+generateData(); 
+
+
